@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>COA Wellness | The Art of Restoration</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <style type="text/tailwindcss">
+        :root {
+            --beige: #d4cdc1;
+            --off-white: #fcfbf9;
+            --brown-deep: #2a241e;
+            --overlay-gradient: radial-gradient(circle, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.75) 100%);
+            --linear-overlay: linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0.7));
+        }
+        @layer base {
+            body {
+                @apply font-display bg-brown-900 text-[var(--off-white)];
+                font-family: 'Manrope', sans-serif;
+            }
+        }
+        .text-beige { color: var(--beige); }
+        .bg-beige { background-color: var(--beige); }
+        .border-beige { border-color: var(--beige); }
+        .luxury-overlay {
+            background: var(--overlay-gradient);
+        }
+        
+        .video-overlay {
+            background: linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0.7));
+        }
+
+        /* Slightly lighter overlay specifically for the therapies section */
+        #therapies .video-overlay {
+            background: linear-gradient(to bottom, rgba(0,0,0,0.35), rgba(0,0,0,0.55));
+        }
+        
+        .video-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+        details summary::-webkit-details-marker {
+            display: none;
+        }
+        
+        /* Scroll Effects */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .slide-in-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        
+        .slide-in-left.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .slide-in-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        
+        .slide-in-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .scale-in {
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        
+        .scale-in.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--beige), #fff);
+            z-index: 100;
+            transition: width 0.1s ease-out;
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .stagger-1 { transition-delay: 0.1s; }
+        .stagger-2 { transition-delay: 0.2s; }
+        .stagger-3 { transition-delay: 0.3s; }
+        .stagger-4 { transition-delay: 0.4s; }
+
+        /* Parallax section (subtle) */
+        .parallax-section .video-background { will-change: transform; transform: translateY(0); transition: transform 0.1s linear; }
+
+        /* Therapy hover cards */
+        .therapy-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        @media (min-width: 768px) { .therapy-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .therapy-card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.15));
+            border: 1px solid rgba(255,255,255,0.06);
+            overflow: hidden;
+            border-radius: 12px;
+            transition: transform 0.35s cubic-bezier(.2,.9,.2,1), box-shadow 0.35s;
+            cursor: pointer;
+        }
+
+        .therapy-card:focus { outline: 2px solid rgba(212,205,193,0.12); outline-offset: 4px; }
+
+        .therapy-card { position: relative; overflow: hidden; }
+
+        /* Background image layer for each card (revealed on hover) */
+        .therapy-card .card-media {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transform: scale(1.08);
+            transition: opacity 0.45s ease, transform 0.6s ease;
+        }
+        .therapy-card .card-media::after {
+            content: '';
+            position: absolute; inset: 0;
+            /* Dark gradient over image for legibility */
+            background: linear-gradient(180deg, rgba(0,0,0,0.65), rgba(0,0,0,0.65));
+        }
+
+        .therapy-card .card-content {
+            position: relative;
+            z-index: 2;
+            background: linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.6));
+            padding: 2.25rem 1.5rem;
+        }
+
+        .therapy-card .explore-btn { background: transparent; border-bottom: 1px solid rgba(212,205,193,0.18); padding-bottom: 4px; }
+
+        .therapy-card:hover, .therapy-card.hovered { transform: translateY(-8px); box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+        .therapy-card:hover .card-media, .therapy-card.hovered .card-media { opacity: 1; transform: scale(1); }
+
+        /* quick pulse used when nav clicked */
+        .pulse-brief { animation: pulseNav 0.9s ease-in-out both; }
+        @keyframes pulseNav {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.07); }
+            100% { transform: scale(1); }
+        }
+
+        /* FAQ accordion styling */
+        .faq-list details { background: rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .faq-list summary { list-style: none; cursor: pointer; padding: 1.25rem 1rem; display: flex; align-items: center; justify-content: space-between; }
+        .faq-list summary::-webkit-details-marker { display:none; }
+        .faq-list .faq-content { padding: 0 1rem 1.25rem 1rem; color: rgba(255,255,255,0.75); }
+
+        /* Booking form */
+        .booking-form { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.16)); border: 1px solid rgba(255,255,255,0.05); padding: 2rem; border-radius: 12px; }
+        .booking-form input[type=text], .booking-form input[type=email], .booking-form input[type=tel], .booking-form input[type=datetime-local], .booking-form select, .booking-form textarea {
+            width: 100%; padding: 0.75rem 1rem; background: transparent; border: 1px solid rgba(255,255,255,0.06); color: rgba(255,255,255,0.9); border-radius: 8px;
+        }
+        .booking-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+        @media (min-width: 768px) { .booking-grid { grid-template-columns: 1fr 1fr; } }
+        .form-actions { display:flex; gap:0.75rem; align-items:center; }
+        .form-note { color: rgba(255,255,255,0.5); font-size: 0.85rem; }
+
+        /* Section-level distinct backgrounds */
+        .faq-section { background: linear-gradient(180deg, rgba(6,6,6,0.98), rgba(14,12,11,0.98)); }
+        .booking-section { background: linear-gradient(180deg, rgba(12,10,9,0.98), rgba(28,24,20,0.98)); }
+        /* header pagination removed per user request; keyboard shortcuts will be used */
+
+        /* Footer social icons */
+        .social-link { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:8px; color: rgba(255,255,255,0.35); transition: color 0.18s, transform 0.15s; }
+        .social-link:hover { color: var(--beige); transform: translateY(-3px); }
+        .social-icon { width:18px; height:18px; display:block; }
+    </style>
+    <script id="tailwind-config">
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ["Manrope", "sans-serif"],
+                    },
+                    colors: {
+                        beige: "#d4cdc1",
+                        brown: {
+                            800: "#2a241e",
+                            900: "#1a1612",
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+
+<body class="selection:bg-beige/30 overflow-x-hidden">
+    <div class="scroll-progress"></div>
+    <div class="relative flex flex-col w-full">
+        <header
+            class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-12 py-6 transition-all duration-500 bg-black/40 backdrop-blur-xl border-b border-white/10">
+            <div class="flex items-center gap-2">
+                <div class="w-5 h-5 text-beige">
+                    <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M36.7273 44C33.9891 44 31.6043 39.8386 30.3636 33.69C29.123 39.8386 26.7382 44 24 44C21.2618 44 18.877 39.8386 17.6364 33.69C16.3957 39.8386 14.0109 44 11.2727 44C7.25611 44 4 35.0457 4 24C4 12.9543 7.25611 4 11.2727 4C14.0109 4 16.3957 8.16144 17.6364 14.31C18.877 8.16144 21.2618 4 24 4C26.7382 4 29.123 8.16144 30.3636 14.31C31.6043 8.16144 33.9891 4 36.7273 4C40.7439 4 44 12.9543 44 24C44 35.0457 40.7439 44 36.7273 44Z"
+                            fill="currentColor"></path>
+                    </svg>
+                </div>
+                <h2 class="text-sm font-light tracking-[0.4em] uppercase text-white">COA Wellness</h2>
+            </div>
+            <div class="flex items-center gap-12">
+                <nav class="hidden md:flex items-center gap-10">
+                    <a data-action="therapies" class="text-[10px] tracking-[0.2em] uppercase font-medium text-white/70 hover:text-beige transition-colors"
+                        href="#therapies">Therapies</a>
+                    <a data-action="sanctuary" class="text-[10px] tracking-[0.2em] uppercase font-medium text-white/70 hover:text-beige transition-colors"
+                        href="#sanctuary">Sanctuary</a>
+                    <a data-action="rituals" class="text-[10px] tracking-[0.2em] uppercase font-medium text-white/70 hover:text-beige transition-colors"
+                        href="#elevate">Rituals</a>
+                </nav>
+                <!-- header pagination removed; keyboard shortcuts handle navigation -->
+                <button id="bookSessionBtn"
+                    class="px-8 py-3 bg-white/5 border border-white/20 hover:bg-beige hover:text-brown-900 transition-all duration-500 rounded-full text-[10px] tracking-[0.2em] uppercase font-semibold text-white">
+                    Book Session
+                </button>
+            </div>
+        </header>
+        <main>
+            <section id="home" class="relative h-screen flex items-center justify-center overflow-hidden">
+                <div class="absolute inset-0 z-0">
+                    <video class="video-background" autoplay muted loop>
+                        <source src="204080-923169404_tiny.mp4" type="video/mp4">
+                    </video>
+                    <div class="absolute inset-0 video-overlay"></div>
+                </div>
+                <div class="relative z-10 text-center space-y-8 max-w-4xl px-6 fade-in">
+                    <span class="text-beige text-[11px] tracking-[0.6em] uppercase block opacity-80 stagger-1">The
+                        Pinnacle
+                        of Bodywork</span>
+                    <h1 class="text-white text-5xl md:text-8xl font-extralight tracking-tight leading-tight stagger-2">
+                        The Art of <br />Restoration
+                    </h1>
+                    <p
+                        class="text-white/70 text-lg font-light tracking-wide max-w-2xl mx-auto leading-relaxed stagger-3">
+                        Precision bodywork meets ancient healing rituals in a space of absolute stillness.
+                    </p>
+                </div>
+                <div class="absolute bottom-12 left-1/2 -translate-x-1/2 opacity-30 floating">
+                    <span class="material-symbols-outlined font-thin">expand_more</span>
+                </div>
+            </section>
+            <section id="sanctuary" class="relative min-h-screen flex items-center overflow-hidden parallax-section">
+                <div class="absolute inset-0 z-0">
+                    <video class="video-background" autoplay muted loop>
+                        <source src="5216-183786589_small.mp4" type="video/mp4">
+                    </video>
+                    <div class="absolute inset-0 video-overlay"></div>
+                </div>
+                <div class="relative z-10 w-full max-w-[1400px] mx-auto px-12 lg:px-24">
+                    <div class="max-w-2xl space-y-8 slide-in-left">
+                        <h3 class="text-beige text-[11px] tracking-[0.6em] uppercase stagger-1">Private Sanctuary</h3>
+                        <h2 class="text-4xl md:text-6xl font-extralight text-white leading-tight stagger-2">Curated
+                            <br />Sanctuary
+                        </h2>
+                        <p class="text-white/70 text-xl font-light leading-relaxed stagger-3">
+                            Bespoke massage therapy tailored to your physiological blueprint. We transcend traditional
+                            spa
+                            limits to deliver anatomical realignment and deep-tier sensory release through premium oils
+                            and
+                            artisanal touch.
+                        </p>
+                        <div class="pt-4 stagger-4">
+                            <button
+                                class="px-10 py-4 border border-beige/40 text-beige hover:bg-beige hover:text-brown-900 transition-all duration-500 rounded-full text-[10px] tracking-[0.2em] uppercase font-semibold">
+                                Discover the Rituals
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                    </div>
+            </section>
+            <section id="therapies" class="relative min-h-screen py-32 flex flex-col justify-center overflow-hidden">
+                <div class="absolute inset-0 z-0">
+                    <video class="video-background" autoplay muted loop playsinline preload="auto">
+                        <source src="45961-447087612_tiny.mp4" type="video/mp4">
+                    </video>
+                    <div class="absolute inset-0 video-overlay"></div>
+                </div>
+                <div class="relative z-10 max-w-5xl mx-auto px-12 w-full">
+                    <div class="text-center mb-20 fade-in">
+                        <h2 class="text-3xl md:text-4xl font-extralight text-white tracking-widest uppercase mb-4">The
+                            Therapies</h2>
+                        <div class="w-12 h-[1px] bg-beige mx-auto opacity-50"></div>
+                    </div>
+                    <div class="therapy-grid scale-in">
+                        <div class="therapy-card group" tabindex="0" aria-labelledby="therapy1">
+                            <div class="card-media bg-cover bg-center h-44 md:h-56"
+                                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBZKydWaBcdIs2oRVIiuEeBKnHvfNQL4F2eScAUt010BbaLVLbzloIHYWgFNADCh-2jGwMMMgUx43BRAvHg4jYga-PhYYa3TJX9dr4fr67iuiwsXlKT6ObbVQfXtY81KJhY52qF83NriuJuLNRteLiiQO-D4IgPCYbzVgKYeXaDuzWjHuoOYqgXHiM28p3-KM_i8yVcP4Vq4Ehq3VXBNoPtwBvdb2fzi3OTBkvPMwZDM-voDBEXFwh2Swm3x3h6BNPW3sx-WaP3kPKg');">
+                            </div>
+                            <div class="card-content p-6">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-white/30 font-light text-sm tracking-[0.3em]">01</span>
+                                    <p id="therapy1" class="text-white text-lg font-light tracking-[0.2em] uppercase">Somatic
+                                        Alignment</p>
+                                </div>
+                                <p class="text-white/60 mt-4 text-sm font-light leading-relaxed">
+                                    A deep-tissue intervention focusing on fascial release and structural integrity,
+                                    designed to recalibrate the body's posture and release chronic tension.
+                                </p>
+                                <div class="mt-6">
+                                    <button
+                                        class="explore-btn text-beige text-[10px] tracking-[0.3em] uppercase pb-1 hover:border-beige transition-all">Explore
+                                        Therapy</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="therapy-card group" tabindex="0" aria-labelledby="therapy2">
+                            <div class="card-media bg-cover bg-center h-44 md:h-56"
+                                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAfnHA1eHqCHmXTMPIPgCq1shTreP6G3H3MmTrjVdy8tCe6oIuIFWzIcRbosyEyNEZbSTWyizj7ZF8yt4jtJH2YvERDV7FVXkrfUWmPzTbe0M-Hjmgp0hfyQ9VGS5otzc6l3A9Pi5lN1k7ats9CEDPhRrT7mU0ECH7mU4ElDkLUtkgAU3DR4o-t1eS8os2aMcTZMkQLRpQnD9PNfZOgiJ71UM470BrR1EOiFAIs270f2fiRWsPQAUg2QEHdc7hZHTe_jAZKavdi_bkUy');">
+                            </div>
+                            <div class="card-content p-6">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-white/30 font-light text-sm tracking-[0.3em]">02</span>
+                                    <p id="therapy2" class="text-white text-lg font-light tracking-[0.2em] uppercase">Aromatic
+                                        Immersion</p>
+                                </div>
+                                <p class="text-white/60 mt-4 text-sm font-light leading-relaxed">
+                                    A multisensory experience utilizing rare botanical oils and rhythmic strokes to
+                                    harmonize the nervous system and induce mental clarity.
+                                </p>
+                                <div class="mt-6">
+                                    <button
+                                        class="explore-btn text-beige text-[10px] tracking-[0.3em] uppercase pb-1 hover:border-beige transition-all">Explore
+                                        Ritual</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section id="elevate" class="relative h-[80vh] flex items-center justify-center overflow-hidden">
+                <div class="absolute inset-0 z-0">
+                    <video class="video-background" autoplay muted loop>
+                        <source src="213387_tiny.mp4" type="video/mp4">
+                    </video>
+                    <div class="absolute inset-0 video-overlay"></div>
+                </div>
+                <div class="relative z-10 text-center space-y-12 max-w-2xl px-6 fade-in">
+                    <h2 class="text-4xl md:text-5xl font-extralight text-white leading-tight stagger-1">Elevate your
+                        physical form</h2>
+                    <div class="flex flex-col sm:flex-row justify-center gap-8 stagger-2">
+                        <button
+                            class="h-14 px-12 bg-white text-brown-900 rounded-full text-[11px] font-bold tracking-[0.2em] uppercase hover:bg-beige transition-colors">Book
+                            Private Suite</button>
+                        <button
+                            class="h-14 px-12 border border-white/40 text-white rounded-full text-[11px] font-bold tracking-[0.2em] uppercase hover:bg-white/10 transition-colors">View
+                            Treatment Menu</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FAQ Section -->
+            <section id="faq" class="relative min-h-[60vh] py-24 flex flex-col justify-center overflow-hidden faq-section">
+                <div class="absolute inset-0 z-0">
+                    <video class="video-background" autoplay muted loop playsinline preload="auto">
+                        <source src="65182-513048357_tiny.mp4" type="video/mp4">
+                    </video>
+                    <div class="absolute inset-0 video-overlay"></div>
+                </div>
+                <div class="relative z-10 max-w-5xl mx-auto px-12 w-full">
+                    <div class="text-center mb-12 fade-in">
+                        <h2 class="text-3xl md:text-4xl font-extralight text-white tracking-widest uppercase mb-4">FAQ</h2>
+                        <div class="w-12 h-[1px] bg-beige mx-auto opacity-50"></div>
+                    </div>
+
+                    <div class="faq-list bg-black/10 backdrop-blur-md border border-white/8 rounded-md scale-in">
+                        <details open>
+                            <summary>
+                                <span class="text-white/60">How long is a typical session?</span>
+                                <span class="material-symbols-outlined text-beige">expand_more</span>
+                            </summary>
+                            <div class="faq-content">
+                                Sessions vary: standard is 60–90 minutes, bespoke rituals may extend to 2–3 hours.
+                            </div>
+                        </details>
+
+                        <details>
+                            <summary>
+                                <span class="text-white/60">Do you accept walk-ins?</span>
+                                <span class="material-symbols-outlined text-beige">expand_more</span>
+                            </summary>
+                            <div class="faq-content">
+                                We recommend booking in advance. Limited walk-ins may be accepted depending on availability.
+                            </div>
+                        </details>
+
+                        <details>
+                            <summary>
+                                <span class="text-white/60">Are treatments suitable during pregnancy?</span>
+                                <span class="material-symbols-outlined text-beige">expand_more</span>
+                            </summary>
+                            <div class="faq-content">
+                                Certain therapies are adapted for pregnancy; please disclose your status when booking.
+                            </div>
+                        </details>
+
+                        <details>
+                            <summary>
+                                <span class="text-white/60">What should I expect on my first visit?</span>
+                                <span class="material-symbols-outlined text-beige">expand_more</span>
+                            </summary>
+                            <div class="faq-content">A brief consultation to review medical history and goals, followed by a tailored session to address your needs.</div>
+                        </details>
+
+                        <details>
+                            <summary>
+                                <span class="text-white/60">Do you offer gift vouchers?</span>
+                                <span class="material-symbols-outlined text-beige">expand_more</span>
+                            </summary>
+                            <div class="faq-content">Yes — contact us via the booking form or email to arrange a bespoke voucher package.</div>
+                        </details>
+
+                        <details>
+                            <summary>
+                                <span class="text-white/60">What is your cancellation policy?</span>
+                                <span class="material-symbols-outlined text-beige">expand_more</span>
+                            </summary>
+                            <div class="faq-content">Please provide at least 24 hours notice for cancellations. Late cancellations may incur a fee.</div>
+                        </details>
+
+                        <details>
+                            <summary>
+                                <span class="text-white/60">How should I prepare for a session?</span>
+                                <span class="material-symbols-outlined text-beige">expand_more</span>
+                            </summary>
+                            <div class="faq-content">Avoid heavy meals immediately before your session, hydrate well, and wear comfortable clothing for your consultation.</div>
+                        </details>
+
+                        <details>
+                            <summary>
+                                <span class="text-white/60">Can I request a specific therapist?</span>
+                                <span class="material-symbols-outlined text-beige">expand_more</span>
+                            </summary>
+                            <div class="faq-content">Yes — during booking you may request a preferred therapist. Requests are subject to availability.</div>
+                        </details>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Booking Form -->
+            <section id="booking" class="relative min-h-[70vh] py-24 flex flex-col justify-center overflow-hidden booking-section">
+                <div class="relative z-10 max-w-4xl mx-auto px-12 w-full">
+                    <div class="text-center mb-12 fade-in">
+                        <h2 class="text-3xl md:text-4xl font-extralight text-white tracking-widest uppercase mb-4">Book A Session</h2>
+                        <div class="w-12 h-[1px] bg-beige mx-auto opacity-50"></div>
+                    </div>
+
+                    <form id="bookingForm" class="booking-form" novalidate>
+                        <div class="booking-grid">
+                            <div>
+                                <label class="text-white/60 text-sm">Full name</label>
+                                <input type="text" name="name" required placeholder="Your full name" />
+                            </div>
+                            <div>
+                                <label class="text-white/60 text-sm">Email</label>
+                                <input type="email" name="email" required placeholder="you@example.com" />
+                            </div>
+                            <div>
+                                <label class="text-white/60 text-sm">Phone</label>
+                                <input type="tel" name="phone" placeholder="Optional phone" />
+                            </div>
+                            <div>
+                                <label class="text-white/60 text-sm">Preferred date & time</label>
+                                <input type="datetime-local" name="datetime" />
+                            </div>
+                            <div class="col-span-2 md:col-span-2">
+                                <label class="text-white/60 text-sm">Service</label>
+                                <select name="service">
+                                    <option>Somatic Alignment</option>
+                                    <option>Aromatic Immersion</option>
+                                    <option>Private Suite Ritual</option>
+                                </select>
+                            </div>
+                            <div class="col-span-2 md:col-span-2">
+                                <label class="text-white/60 text-sm">Notes</label>
+                                <textarea name="notes" rows="4" placeholder="Any preferences or medical notes"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 flex items-center justify-between">
+                            <div class="form-note">We'll get back to you within 24 hours.</div>
+                            <div class="form-actions">
+                                <button type="submit" class="h-12 px-6 bg-beige text-brown-900 rounded-full font-semibold uppercase">Request Booking</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+        <footer class="bg-brown-900 py-24 border-t border-white/5">
+            <div class="max-w-[1400px] mx-auto px-12 grid grid-cols-1 md:grid-cols-4 gap-20">
+                <div class="col-span-1 md:col-span-2 space-y-8">
+                    <div class="flex items-center gap-3">
+                        <div class="w-4 h-4 text-beige">
+                            <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M36.7273 44C33.9891 44 31.6043 39.8386 30.3636 33.69C29.123 39.8386 26.7382 44 24 44C21.2618 44 18.877 39.8386 17.6364 33.69C16.3957 39.8386 14.0109 44 11.2727 44C7.25611 44 4 35.0457 4 24C4 12.9543 7.25611 4 11.2727 4C14.0109 4 16.3957 8.16144 17.6364 14.31C18.877 8.16144 21.2618 4 24 4C26.7382 4 29.123 8.16144 30.3636 14.31C31.6043 8.16144 33.9891 4 36.7273 4C40.7439 4 44 12.9543 44 24C44 35.0457 40.7439 44 36.7273 44Z"
+                                    fill="currentColor"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-xs font-light tracking-[0.5em] uppercase text-white">COA Wellness</h2>
+                    </div>
+                    <p class="text-white/40 text-sm font-light max-w-sm leading-relaxed">
+                        The world's most sophisticated sanctuary for massage therapy and somatic restoration.
+                        Established in
+                        Geneva, 1992.
+                    </p>
+                </div>
+                <div class="space-y-6">
+                    <h5 class="text-[10px] font-bold text-white/30 uppercase tracking-[0.3em]">Services</h5>
+                    <ul class="space-y-4 text-xs font-light text-white/60">
+                        <li><a class="hover:text-beige transition-colors" href="#">Massage Therapy</a></li>
+                        <li><a class="hover:text-beige transition-colors" href="#">Somatic Release</a></li>
+                        <li><a class="hover:text-beige transition-colors" href="#">Ritual Suites</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-6">
+                    <h5 class="text-[10px] font-bold text-white/30 uppercase tracking-[0.3em]">Legacy</h5>
+                    <ul class="space-y-4 text-xs font-light text-white/60">
+                        <li><a class="hover:text-beige transition-colors" href="#">The COA Method</a></li>
+                        <li><a class="hover:text-beige transition-colors" href="#">Privacy Standards</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div
+                class="max-w-[1400px] mx-auto px-12 mt-24 pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-8">
+                <p class="text-[10px] text-white/20 tracking-widest uppercase">© 2024 COA Wellness | Luxury Spa &amp;
+                    Somatic Clinic.</p>
+                <div class="flex gap-4 items-center">
+                    <a class="social-link" href="https://www.instagram.com" target="_blank" rel="noopener" aria-label="Instagram">
+                        <svg class="social-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.2"/>
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+                        </svg>
+                    </a>
+
+                    <a class="social-link" href="https://www.facebook.com" target="_blank" rel="noopener" aria-label="Facebook">
+                        <svg class="social-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M15 8h2.5V4.5H15c-1.38 0-2.5 1.12-2.5 2.5V10H10v3h2.5v7h3v-7H17l.5-3h-2V7c0-.28.22-.5.5-.5z" fill="currentColor"/>
+                        </svg>
+                    </a>
+
+                    <a class="social-link" href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter">
+                        <svg class="social-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M20 7.5c-.6.3-1.2.5-1.8.6.66-.4 1.18-1 1.42-1.7-.62.36-1.3.62-2.03.77A3.2 3.2 0 0 0 12.5 10c0 .25.03.5.08.74C9.08 10.6 6.18 9 4 6.76c-.28.5-.44 1.08-.44 1.7 0 1.16.6 2.18 1.5 2.78-.56-.02-1.08-.17-1.54-.42v.04c0 1.63 1.15 2.98 2.68 3.29-.28.07-.57.11-.87.11-.21 0-.42-.02-.62-.06.42 1.3 1.62 2.26 3.05 2.29A6.42 6.42 0 0 1 3 19.54 9.06 9.06 0 0 0 8 21c5.3 0 8.2-4.4 8.2-8.2v-.37c.56-.4 1-1 1.3-1.64-.5.22-1.03.38-1.58.45z" fill="currentColor"/>
+                        </svg>
+                    </a>
+
+                    <a class="social-link" href="https://www.linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn">
+                        <svg class="social-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.2"/>
+                            <path d="M8.5 11.5v6H6v-6h2.5zM7.25 9.5a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5zM12 11.5v6h-2.5v-6H12zm1.5 0h2.24v.9h.03c.31-.58 1.07-1.2 2.2-1.2 2.35 0 2.78 1.55 2.78 3.57V19.5H18v-3.2c0-.76-.01-1.74-1.06-1.74-1.06 0-1.22.83-1.22 1.69V19.5H13.5v-8z" fill="currentColor"/>
+                        </svg>
+                    </a>
+
+                    <!-- legacy site icons -->
+                    <a class="hover:text-beige transition-colors" href="#"><span
+                            class="material-symbols-outlined text-lg">spa</span></a>
+                    <a class="hover:text-beige transition-colors" href="#"><span
+                            class="material-symbols-outlined text-lg">self_improvement</span></a>
+                    <a class="hover:text-beige transition-colors" href="#"><span
+                            class="material-symbols-outlined text-lg">water_drop</span></a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Scroll Effects JavaScript
+        document.addEventListener('DOMContentLoaded', function () {
+            // Scroll progress bar
+            const scrollProgress = document.querySelector('.scroll-progress');
+
+            // Intersection Observer for fade-in animations
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+
+            // Observe all elements with animation classes
+            document.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right, .scale-in').forEach(el => {
+                observer.observe(el);
+            });
+
+            // Scroll progress bar
+            function updateScrollProgress() {
+                const scrollTop = window.pageYOffset;
+                const docHeight = document.body.scrollHeight - window.innerHeight;
+                const scrollPercent = (scrollTop / docHeight) * 100;
+                scrollProgress.style.width = scrollPercent + '%';
+            }
+
+            // Header background on scroll
+            function updateHeader() {
+                const header = document.querySelector('header');
+                const scrolled = window.pageYOffset;
+
+                if (scrolled > 100) {
+                    header.style.backgroundColor = 'rgba(0, 0, 0, 0.8)';
+                    header.style.backdropFilter = 'blur(20px)';
+                } else {
+                    header.style.backgroundColor = 'rgba(0, 0, 0, 0.4)';
+                    header.style.backdropFilter = 'blur(12px)';
+                }
+            }
+
+            // Throttled scroll handler
+            let ticking = false;
+            function handleScroll() {
+                if (!ticking) {
+                    requestAnimationFrame(() => {
+                        updateScrollProgress();
+                        updateHeader();
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            }
+
+            // Add scroll event listener
+            window.addEventListener('scroll', handleScroll, { passive: true });
+
+            // Smooth scroll for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // Keyboard shortcuts for header navigation
+            // Keys: H(home), S(sanctuary), T(therapies), E(elevate), F(faq), B(booking)
+            const keyToSection = {
+                'h': 'home',
+                's': 'sanctuary',
+                't': 'therapies',
+                'e': 'elevate',
+                'f': 'faq',
+                'b': 'booking'
+            };
+
+            document.addEventListener('keydown', (evt) => {
+                // ignore when typing in inputs, textareas, or contenteditable
+                const tag = document.activeElement && document.activeElement.tagName;
+                const editable = document.activeElement && (document.activeElement.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT');
+                if (editable) return;
+
+                const key = evt.key.toLowerCase();
+                if (keyToSection[key]) {
+                    const id = keyToSection[key];
+                    const target = document.getElementById(id);
+                    if (target) {
+                        evt.preventDefault();
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        // briefly focus the section for accessibility
+                        target.setAttribute('tabindex', '-1');
+                        target.focus({ preventScroll: true });
+                        setTimeout(() => target.removeAttribute('tabindex'), 1200);
+                    }
+                }
+            });
+
+            // Header nav click behaviors: smooth scroll is handled by anchor handler above
+            document.querySelectorAll('header nav a[data-action]').forEach(a => {
+                a.addEventListener('click', (e) => {
+                    // allow default smooth-scroll handler to run
+                    const action = a.dataset.action;
+                    // perform action-specific UI cues after a short delay
+                    setTimeout(() => {
+                        if (action === 'therapies') {
+                            const first = document.querySelector('.therapy-card');
+                            if (first) {
+                                first.classList.add('hovered');
+                                first.focus({ preventScroll: true });
+                                setTimeout(() => first.classList.remove('hovered'), 1200);
+                            }
+                        } else if (action === 'sanctuary') {
+                            // pulse the sanctuary's main button and refresh parallax
+                            const sbtn = document.querySelector('#sanctuary button');
+                            if (sbtn) {
+                                sbtn.classList.add('pulse-brief');
+                                setTimeout(() => sbtn.classList.remove('pulse-brief'), 900);
+                            }
+                            if (typeof handleParallax === 'function') handleParallax();
+                        } else if (action === 'rituals') {
+                            // rituals map to elevate: pulse the elevate action buttons
+                            document.querySelectorAll('#elevate .h-14').forEach(btn => {
+                                btn.classList.add('pulse-brief');
+                                setTimeout(() => btn.classList.remove('pulse-brief'), 900);
+                            });
+                        }
+                    }, 220);
+                });
+            });
+
+            // Header Book Session button: scroll to booking form and focus
+            const bookBtn = document.getElementById('bookSessionBtn');
+            if (bookBtn) {
+                bookBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const target = document.getElementById('booking');
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        setTimeout(() => {
+                            const nameInput = document.querySelector('#booking input[name="name"]');
+                            if (nameInput) {
+                                nameInput.focus({ preventScroll: true });
+                                // brief highlight
+                                nameInput.style.boxShadow = '0 8px 30px rgba(212,205,193,0.12)';
+                                setTimeout(() => nameInput.style.boxShadow = '', 1200);
+                            }
+                        }, 420);
+                    }
+                });
+            }
+
+            // Initialize on load
+            updateScrollProgress();
+            updateHeader();
+            // Parallax effect for marked sections
+            const parallaxSections = document.querySelectorAll('.parallax-section');
+            function handleParallax() {
+                parallaxSections.forEach(section => {
+                    const video = section.querySelector('.video-background');
+                    if (!video) return;
+                    const rect = section.getBoundingClientRect();
+                    const sectionMid = rect.top + rect.height / 2;
+                    const windowMid = window.innerHeight / 2;
+                    const diff = (windowMid - sectionMid);
+                    const max = rect.height || 1;
+                    const ratio = diff / max;
+                    const translate = ratio * 18; // subtle movement
+                    video.style.transform = `translateY(${translate}px)`;
+                });
+            }
+
+            handleParallax();
+            window.addEventListener('scroll', handleParallax, { passive: true });
+
+            // Therapy cards: hover + keyboard accessible
+            document.querySelectorAll('.therapy-card').forEach(card => {
+                card.addEventListener('mouseenter', () => card.classList.add('hovered'));
+                card.addEventListener('mouseleave', () => card.classList.remove('hovered'));
+                card.addEventListener('focus', () => card.classList.add('hovered'));
+                card.addEventListener('blur', () => card.classList.remove('hovered'));
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        const primary = card.querySelector('.btn-primary');
+                        const fallback = card.querySelector('.explore-btn');
+                        if (primary) primary.click();
+                        else if (fallback) fallback.click();
+                    }
+                });
+            });
+
+            // FAQ: make details act like accordion (close others when one opens)
+            document.querySelectorAll('.faq-list details').forEach((det) => {
+                det.addEventListener('toggle', (e) => {
+                    if (det.open) {
+                        document.querySelectorAll('.faq-list details').forEach(other => {
+                            if (other !== det) other.removeAttribute('open');
+                        });
+                    }
+                });
+            });
+
+            // Booking form: minimal validation + demo submit
+            const bookingForm = document.getElementById('bookingForm');
+            if (bookingForm) {
+                bookingForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const form = e.target;
+                    const name = form.name.value.trim();
+                    const email = form.email.value.trim();
+
+                    if (!name || !email) {
+                        alert('Please provide your name and email to request a booking.');
+                        return;
+                    }
+
+                    // Demo behavior: show success, reset form
+                    alert('Thanks, ' + name + '. Your booking request has been received. We will contact you shortly.');
+                    form.reset();
+                });
+            }
+        });
+    </script>
+
+</body>
+
+</html>
